@@ -1,6 +1,8 @@
-# Agentic UI
+# OpenAgentDeck
 
-A self-hosted AI assistant for your company. It doesn't just chat: it works with your tools, runs code and remembers what matters, and your data never leaves your servers.
+OpenAgentDeck is an agentic UI: a self-hosted AI assistant for your company. I built it because I couldn't find a good one, and the existing options come with license problems. This project is Apache 2.0, and that will never change.
+
+It doesn't just chat: it works with your tools, runs code and remembers what matters, and your data never leaves your servers.
 
 ## Why it's different
 
@@ -37,4 +39,4 @@ Developing or running the tests? See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
 ## License
 
-Apache License 2.0, see [LICENSE](LICENSE).
+Apache License 2.0, now and always. See [LICENSE](LICENSE).

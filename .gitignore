@@ -10,8 +10,3 @@ frontend/build/
 frontend/.svelte-kit/
 data/
 *.log
-
-.claude/
-CLAUDE.md
-plan.md
-manifest.md

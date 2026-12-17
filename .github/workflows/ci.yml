@@ -32,6 +32,9 @@ jobs:
       - run: uv sync --group dev
       - run: uv run python -m compileall -q app
       - run: uv run pytest -q
+      - name: Server logs
+        if: failure()
+        run: for f in /tmp/aui-tests-*/*.log; do echo "== $f"; tail -n 80 "$f"; done
 
   frontend:
     runs-on: ubuntu-latest

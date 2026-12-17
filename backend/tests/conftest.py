@@ -125,7 +125,8 @@ async def run_chat(c: httpx.AsyncClient, text: str, chat_id: str | None = None, 
     if not chat_id:
         chat_id = (await c.post("/api/chats", json={})).json()["id"]
         await c.patch(f"/api/chats/{chat_id}", json={"auto_approve": True})
-    (await c.post(f"/api/chats/{chat_id}/messages", json={"content": text})).raise_for_status()
+    response = await c.post(f"/api/chats/{chat_id}/messages", json={"content": text})
+    assert response.status_code < 400, f"sending failed: {response.status_code} {response.text}"
     for _ in range(100):
         await asyncio.sleep(0.2)
         messages = (await c.get(f"/api/chats/{chat_id}/messages")).json()

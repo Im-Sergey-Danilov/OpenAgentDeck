@@ -30,17 +30,22 @@ class ModelEntry:
 class ModelCatalog:
     topic = "providers"
     ttl_seconds = 120
+    retry_seconds = 5
 
     def __init__(self) -> None:
         self._models: dict[str, ModelEntry] = {}
         self._clients: dict[str, OpenAICompatibleClient] = {}
         self._loaded_at = 0.0
+        self._fresh_for = 0.0
+        self._generation = 0
         self._lock = asyncio.Lock()
 
     async def invalidate(self) -> None:
+        self._generation += 1
         self._loaded_at = 0.0
 
     async def _refresh(self) -> None:
+        generation, failed = self._generation, False
         async with database.sessionmaker() as session:
             providers = (await session.scalars(select(Provider).where(Provider.enabled.is_(True)))).all()
         models: dict[str, ModelEntry] = {}
@@ -53,6 +58,7 @@ class ModelCatalog:
                 listed = await client.list_models()
             except Exception as exc:
                 log.warning("provider %s unreachable: %s", provider.name, exc)
+                failed = True
                 listed = [{"id": m} for m in provider.model_allowlist or []]
             for item in listed:
                 model_id = item.get("id")
@@ -61,13 +67,16 @@ class ModelCatalog:
                 if provider.model_allowlist and model_id not in provider.model_allowlist:
                     continue
                 models[model_id] = ModelEntry(model_id, provider.id, provider.name, item.get("owned_by", provider.kind))
-        self._models, self._clients, self._loaded_at = models, clients, time.monotonic()
+        self._models, self._clients = models, clients
+        if generation == self._generation:
+            self._loaded_at = time.monotonic()
+            self._fresh_for = self.retry_seconds if failed else self.ttl_seconds
 
     async def _ensure(self) -> None:
-        if time.monotonic() - self._loaded_at < self.ttl_seconds:
+        if time.monotonic() - self._loaded_at < self._fresh_for:
             return
         async with self._lock:
-            if time.monotonic() - self._loaded_at >= self.ttl_seconds:
+            if time.monotonic() - self._loaded_at >= self._fresh_for:
                 await self._refresh()
 
     async def list(self) -> list[ModelEntry]:

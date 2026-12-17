@@ -22,6 +22,7 @@ class ConfigBus:
         self._handlers.setdefault(topic, []).append(handler)
 
     async def notify(self, topic: str) -> None:
+        await self._dispatch(topic)
         await redis_client.publish(self.channel, topic)
 
     async def _dispatch(self, topic: str) -> None:
