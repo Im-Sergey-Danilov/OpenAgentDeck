@@ -34,3 +34,7 @@ Open http://localhost:8080. The first account becomes the admin. Add a model und
 Keep `AUI_VAULT_MASTER_KEY` safe: it encrypts all stored credentials.
 
 Developing or running the tests? See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+
+## License
+
+Apache License 2.0, see [LICENSE](LICENSE).
