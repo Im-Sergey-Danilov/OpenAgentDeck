@@ -36,7 +36,10 @@ def _internal(system: str, body: dict) -> str:
             add = ["Likes short answers."]
         return json.dumps({"add": add, "remove": []})
     if "long-term memory of an assistant" in system:
-        ids = re.findall(r"^- ([0-9a-f]{32}):", body["messages"][1]["content"], re.M)
+        conversation = body["messages"][1]["content"]
+        ids = re.findall(r"^- ([0-9a-f]{32}):", conversation, re.M)
+        if "report" not in conversation.lower():
+            return json.dumps({"digest": "The user said hello.", "files": {}})
         return json.dumps({"digest": "The user asked for a Q4 cost report; it was created.",
                            "files": {i: "Q4 cost report requested by the user." for i in ids}})
     return "Test chat"
